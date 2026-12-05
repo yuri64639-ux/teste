@@ -2,12 +2,11 @@ name: Android Native CI/CD
 
 on:
   push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
-  create:
+    branches: [ "main" ]
     tags:
-      - 'v*'
+      - "v*"
+  pull_request:
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
@@ -25,24 +24,23 @@ jobs:
           distribution: 'temurin'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: gradle assembleDebug
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/*.apk
 
       - name: Decode Keystore
+        env:
+          SIGNING_KEY_STORE_BASE64: ${{ secrets.SIGNING_KEY_STORE_BASE64 }}
         run: |
           rm -f release.jks app/release.jks
-          echo "${{ secrets.SIGNING_KEY_STORE_BASE64 }}" | tr -d '\r\n ' | base64 --decode > app/release.jks
+          echo "$SIGNING_KEY_STORE_BASE64" | tr -d '\n\r ' | base64 --decode > app/release.jks
 
       - name: Build Signed Release APK
         env:
@@ -50,7 +48,7 @@ jobs:
           RELEASE_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease
+        run: gradle assembleRelease
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
