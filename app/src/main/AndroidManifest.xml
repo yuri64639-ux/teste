@@ -6,7 +6,7 @@
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="Bloqueio"
+        android:label="facil"
         android:theme="@style/Theme.AppCompat.NoActionBar">
 
         <activity
